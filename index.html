@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Bodyweight Workout</title>
+    <!-- Google Font & Font Awesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-bg: #1a1a1a;
+            --secondary-bg: rgba(44, 44, 44, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary-text: #f0f0f0;
+            --accent-color: #00f2ea;
+            --muted-text: #888;
+            --success-color: #4caf50;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-image: linear-gradient(135deg, #2b2b2b 0%, #1a1a1a 100%);
+            background-attachment: fixed;
+            color: var(--primary-text);
+            margin: 0;
+            padding: 1rem;
+            line-height: 1.6;
+        }
+        .container { max-width: 800px; margin: auto; }
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        h1 { color: var(--accent-color); margin: 0; font-weight: 700; }
+        #today-info { font-size: 1.2rem; font-weight: 700; }
+        h3 { border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; margin-top: 0; }
+        
+        .workout-day, .rest-day {
+            background: var(--secondary-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--glass-border);
+            display: none;
+            transition: all 0.3s ease;
+        }
+        .workout-progress-bar-container {
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            height: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .workout-progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--accent-color);
+            border-radius: 8px;
+            transition: width 0.4s ease;
+        }
+
+        .rest-day { text-align: center; }
+        .exercise-list li {
+            list-style: none;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .exercise-list li:last-child { border-bottom: none; }
+        .exercise-title { font-weight: 700; display: block; margin-bottom: 0.5rem; }
+        
+        .set-checkbox {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            margin: 0.25rem 0.5rem 0.25rem 0;
+            transition: transform 0.2s ease;
+        }
+        .set-checkbox:hover { transform: scale(1.05); }
+        .set-checkbox input { display: none; }
+        .set-checkbox .checkmark {
+            width: 24px;
+            height: 24px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--glass-border);
+            border-radius: 4px;
+            display: grid;
+            place-items: center;
+            margin-right: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        .set-checkbox .checkmark i {
+            font-size: 16px;
+            color: var(--primary-bg);
+            transform: scale(0);
+            transition: transform 0.2s ease;
+        }
+        .set-checkbox input:checked + .checkmark {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        .set-checkbox input:checked + .checkmark i { transform: scale(1); }
+        .set-checkbox input:checked ~ .set-label { text-decoration: line-through; color: var(--muted-text); }
+        
+        #completion-tracker {
+            background: var(--secondary-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid var(--glass-border);
+        }
+        #completion-tracker h3 { margin-top: 0; }
+        #completion-list { list-style: none; padding: 0; columns: 2; }
+        #completion-list li { padding: 0.25rem; color: var(--muted-text); }
+        .reset-btn {
+            background-color: #c13535;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: block;
+            width: 100%;
+            max-width: 250px;
+            margin: 2rem auto 1rem;
+            text-align: center;
+            transition: background-color 0.2s;
+        }
+        .reset-btn:hover { background-color: #d84a4a; }
+        .reset-btn i { margin-right: 0.5rem; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Daily Bodyweight Workout</h1>
+            <p id="today-info">Loading today's workout...</p>
+        </header>
+
+        <main id="workout-container">
+            <!-- Templates built by JS -->
+            <div id="p1-a" class="workout-day"></div>
+            <div id="p1-b" class="workout-day"></div>
+            <div id="p2-upper" class="workout-day"></div>
+            <div id="p2-lower" class="workout-day"></div>
+            <div id="p3-a" class="workout-day"></div>
+            <div id="p3-b" class="workout-day"></div>
+            <div id="rest-day" class="rest-day"><h3><i class="fa-solid fa-person-walking"></i> Active Recovery</h3><p>Enjoy your walk and optional jog.</p></div>
+            <div id="complete-rest" class="rest-day"><h3><i class="fa-solid fa-bed"></i> Complete Rest</h3><p>Time to recover and build muscle.</p></div>
+            
+            <button class="reset-btn"><i class="fa-solid fa-trash-can"></i> Reset Progress</button>
+
+            <div id="completion-tracker">
+                <h3><i class="fa-solid fa-calendar-check"></i> Workout History</h3>
+                <p id="no-history-msg">No completed workouts yet. Let's get started!</p>
+                <ul id="completion-list"></ul>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Confetti Script -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // All keys for localStorage
+            const KEYS = {
+                PROGRESS: 'workoutProgress_v5',
+                DATE: 'workoutDate_v5',
+                START_DATE: 'workoutStartDate_v5',
+                COMPLETED: 'workoutCompleted_v5'
+            };
+
+            function initializeApp() {
+                buildWorkoutTemplates();
+                setStartDate();
+                clearProgressIfNewDay();
+                generateSetCheckboxes();
+                loadProgress();
+                displayTodaysWorkout();
+                renderCompletionHistory();
+                updateAllProgressBars();
+                setupEventListeners();
+            }
+
+            function buildWorkoutTemplates() {
+                const templates = {
+                    'p1-a': { title: 'Full Body Strength A', exercises: ['Bodyweight Squats', 'Push-ups', 'Plank', 'Lunges', 'Glute Bridges'] },
+                    'p1-b': { title: 'Full Body Strength B', exercises: ['Bodyweight Rows', 'Chair Dips', 'Lying Leg Raises', 'Calf Raises', 'Bird-Dog'] },
+                    'p2-upper': { title: 'Upper Body Strength', exercises: ['Wide-Grip Push-ups', 'Diamond Push-ups', 'Bodyweight Rows', 'Dips', 'Plank with Shoulder Taps'] },
+                    'p2-lower': { title: 'Lower Body Strength', exercises: ['Squat Jumps', 'Bulgarian Split Squats', 'Single-Leg Glute Bridge', 'Mountain Climbers', 'Russian Twists'] },
+                    'p3-a': { title: 'Circuit A', exercises: ['Burpees', 'Pistol Squats', 'Clap Push-ups', 'Pull-ups / Rows', 'Hanging Knee Raises'] },
+                    'p3-b': { title: 'Circuit B', exercises: ['Jump Lunges', 'Pike Push-ups', 'Single-Leg Calf Raises', 'V-Ups', 'High Knees'] }
+                };
+                for (const id in templates) {
+                    const workoutDiv = document.getElementById(id);
+                    let exerciseHtml = `<h3>${templates[id].title}</h3><div class="workout-progress-bar-container"><div class="workout-progress-bar"></div></div><ul class="exercise-list">`;
+                    templates[id].exercises.forEach((ex, index) => {
+                        exerciseHtml += `<li><span class="exercise-title">${ex}</span><div class="sets-container" data-exercise-id="${id}_ex${index}"></div></li>`;
+                    });
+                    exerciseHtml += `</ul>`;
+                    workoutDiv.insertAdjacentHTML('afterbegin', exerciseHtml);
+                }
+            }
+            
+            function setStartDate() {
+                if (!localStorage.getItem(KEYS.START_DATE)) localStorage.setItem(KEYS.START_DATE, new Date().toISOString());
+            }
+
+            function getPhase() {
+                const startDate = new Date(localStorage.getItem(KEYS.START_DATE));
+                const diffDays = Math.ceil(Math.abs(new Date() - startDate) / (1000 * 60 * 60 * 24));
+                if (diffDays <= 60) return { number: 1, name: "Phase 1: Foundation" };
+                if (diffDays <= 120) return { number: 2, name: "Phase 2: Intensity" };
+                return { number: 3, name: "Phase 3: Definition" };
+            }
+            
+            function clearProgressIfNewDay() {
+                const today = new Date().toDateString();
+                if (today !== localStorage.getItem(KEYS.DATE)) {
+                    localStorage.removeItem(KEYS.PROGRESS);
+                    localStorage.setItem(KEYS.DATE, today);
+                }
+            }
+
+            function displayTodaysWorkout() {
+                const phase = getPhase();
+                const day = new Date().getDay();
+                let workoutId = '';
+                const schedule = {
+                    1: { 1: 'p1-a', 5: 'p1-a', 3: 'p1-b', 0: 'complete-rest', default: 'rest-day' },
+                    2: { 1: 'p2-upper', 4: 'p2-upper', 2: 'p2-lower', 5: 'p2-lower', 0: 'complete-rest', default: 'rest-day' },
+                    3: { 1: 'p3-a', 5: 'p3-a', 3: 'p3-b', 6: 'p3-b', 0: 'complete-rest', default: 'rest-day' }
+                };
+                workoutId = schedule[phase.number][day] || schedule[phase.number].default;
+                
+                const workoutDiv = document.getElementById(workoutId);
+                const workoutName = workoutDiv.querySelector('h3').textContent;
+                document.getElementById('today-info').textContent = `${phase.name} | Today: ${workoutName}`;
+                if (workoutDiv) workoutDiv.style.display = 'block';
+            }
+
+            function generateSetCheckboxes() {
+                document.querySelectorAll('.sets-container').forEach(container => {
+                    if (container.childElementCount > 0) return;
+                    const exerciseId = container.getAttribute('data-exercise-id');
+                    for (let i = 1; i <= 4; i++) {
+                        container.innerHTML += `<label class="set-checkbox"><input type="checkbox" id="${exerciseId}_set${i}"><span class="checkmark"><i class="fa-solid fa-check"></i></span><span class="set-label">Set ${i}</span></label>`;
+                    }
+                });
+            }
+
+            function updateAllProgressBars() {
+                const activeWorkout = document.querySelector('.workout-day[style*="block"]');
+                if (!activeWorkout) return;
+                
+                const checkboxes = activeWorkout.querySelectorAll('input[type="checkbox"]');
+                const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+                const total = checkboxes.length;
+                const percentage = total > 0 ? (checkedCount / total) * 100 : 0;
+                
+                const progressBar = activeWorkout.querySelector('.workout-progress-bar');
+                if(progressBar) progressBar.style.width = `${percentage}%`;
+            }
+
+            function renderCompletionHistory() {
+                const completed = JSON.parse(localStorage.getItem(KEYS.COMPLETED) || '[]');
+                const list = document.getElementById('completion-list');
+                const msg = document.getElementById('no-history-msg');
+                msg.style.display = completed.length === 0 ? 'block' : 'none';
+                list.innerHTML = completed.map(dateStr => `<li>${new Date(dateStr).toLocaleDateString()}</li>`).reverse().join('');
+            }
+            
+            function setupEventListeners() {
+                document.body.addEventListener('change', e => {
+                    if (e.target.type === 'checkbox') {
+                        saveProgress();
+                        updateAllProgressBars();
+                        checkWorkoutCompletion();
+                    }
+                });
+                document.querySelector('.reset-btn').addEventListener('click', () => {
+                    if (confirm('Are you sure you want to reset all saved data? This will clear your history and restart the 6-month plan.')) {
+                        Object.values(KEYS).forEach(key => localStorage.removeItem(key));
+                        alert('All data has been reset.');
+                        location.reload();
+                    }
+                });
+            }
+
+            function getProgress() { return JSON.parse(localStorage.getItem(KEYS.PROGRESS) || '{}'); }
+
+            function saveProgress() {
+                const progress = getProgress();
+                document.querySelectorAll('input[type="checkbox"]').forEach(cb => { progress[cb.id] = cb.checked; });
+                localStorage.setItem(KEYS.PROGRESS, JSON.stringify(progress));
+            }
+
+            function loadProgress() {
+                const progress = getProgress();
+                Object.keys(progress).forEach(id => {
+                    const cb = document.getElementById(id);
+                    if (cb && progress[id]) cb.checked = true;
+                });
+            }
+
+            function checkWorkoutCompletion() {
+                const activeWorkout = document.querySelector('.workout-day[style*="block"]');
+                if (!activeWorkout) return;
+
+                const progressBar = activeWorkout.querySelector('.workout-progress-bar');
+                if (progressBar && progressBar.style.width === '100%') {
+                    const todayStr = new Date().toDateString();
+                    let completed = JSON.parse(localStorage.getItem(KEYS.COMPLETED) || '[]');
+                    if (!completed.includes(todayStr)) {
+                        completed.push(todayStr);
+                        localStorage.setItem(KEYS.COMPLETED, JSON.stringify(completed));
+                        renderCompletionHistory();
+                        // Fire confetti!
+                        confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+                    }
+                }
+            }
+
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
